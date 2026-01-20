@@ -1,0 +1,56 @@
+### A Pluto.jl notebook ###
+# v0.19.25
+
+using Markdown
+using InteractiveUtils
+
+# ╔═╡ c78d3570-87d8-11ee-0ea5-fb64b7d1409e
+input_trainer = [0 0 1; 1 1 1; 1 0 1; 0 1 1]
+
+# ╔═╡ 86ad5d10-2255-46da-9a0a-d611afa3bd51
+output_trainer = transpose([0 1 1 0])
+
+# ╔═╡ 0591c732-4deb-428f-913e-ebf472ff861a
+weight = rand(Float64, (3, 1))
+
+# ╔═╡ e38ca554-c637-40e7-85bd-adff9ad504aa
+function sigmoid(x)
+    return 1/(1 + exp(-x))
+end
+
+# ╔═╡ 33a55a23-badf-4894-8c03-4150a919737c
+# function sigmoid_derivate(x)
+#     return exp(-x) * (1+exp(-x))^2
+# end
+
+# ╔═╡ 5d1d7470-54a6-46ae-b7bd-2b98de7682cf
+function sigmoid_derivate(x)
+    return x * (1 - x)
+end
+
+# ╔═╡ 2e93910d-8096-48b1-8fd0-6e8aba64214c
+begin
+	output = missing
+	for i in 1:10000
+	    input_layer = input_trainer
+	    output = sigmoid.(input_layer * weight)
+	    
+	    erro =  output_trainer .- output
+	    ajuste = erro .* sigmoid_derivate.(output)
+	
+	    weight += transpose.(transpose(input_layer) * ajuste)
+	end
+end
+
+# ╔═╡ 0af2963c-2d29-45d0-b5cf-734469c9f9d7
+output
+
+# ╔═╡ Cell order:
+# ╠═c78d3570-87d8-11ee-0ea5-fb64b7d1409e
+# ╠═86ad5d10-2255-46da-9a0a-d611afa3bd51
+# ╠═0591c732-4deb-428f-913e-ebf472ff861a
+# ╠═e38ca554-c637-40e7-85bd-adff9ad504aa
+# ╠═33a55a23-badf-4894-8c03-4150a919737c
+# ╠═5d1d7470-54a6-46ae-b7bd-2b98de7682cf
+# ╠═2e93910d-8096-48b1-8fd0-6e8aba64214c
+# ╠═0af2963c-2d29-45d0-b5cf-734469c9f9d7

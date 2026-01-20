@@ -1,0 +1,90 @@
+### A Pluto.jl notebook ###
+# v0.19.25
+
+using Markdown
+using InteractiveUtils
+
+# ╔═╡ 24c32390-fa66-11ed-0f76-7713f9598446
+using ForwardDiff, QuadGK , Cubature , LinearAlgebra, Plots, PlutoUI
+
+# ╔═╡ 5217c06e-5a77-4b98-8094-5e03ded86fe1
+import PlotlyJS
+
+# ╔═╡ d87d3e58-1ab0-4af1-994f-411445faea07
+plotlyjs()
+
+# ╔═╡ 0350d992-0989-449c-bcf9-f2e25bdec13f
+xinit, xend, yinit, yend = 0., 1., 0., 1.
+
+# ╔═╡ 400a6082-df2c-4b3f-b59e-cc9472113c00
+nx, ny = 5, 5
+
+# ╔═╡ 65f8ab3b-ad2e-4cc1-ac34-d9741efd7bc0
+function ϕ1D(initCoord, finalCoord, n)
+	h = (finalCoord - initCoord) / n
+	nodes = [initCoord + i*h for i in 0:n]
+	function ϕfunc(i)
+		if i == 1
+			return x->(x>nodes[i+1] ? 0 : (nodes[i+1]-x)/h)
+		elseif i == n+1
+			return x->(x<nodes[i-1] ? 0 : (x-nodes[i-1])/h)
+		else 
+			return x->(x < nodes[i-1] ? 0 : (x < nodes[i] ? (x-nodes[i-1])/h : (x < nodes[i+1] ? (nodes[i+1]-x)/h : 0))) 
+		end
+	end
+	function dϕfunc(i)
+	    if i == 1
+	        return x->([x>nodes[i+1] ? 0 : -1/h])
+	    elseif i == n+1
+	        return x->([x<nodes[i-1] ? 0 : 1/h])
+	    else 
+	        return x->(x .< nodes[i-1] ? [0] : (x .< nodes[i] ? [1/h] : (x .< nodes[i+1] ? [-1/h] : [0])))
+	    end
+	end
+
+	ϕ = [ϕfunc(i) for i in 1:n+1]
+	dϕ = [dϕfunc(i) for i in 1:n+1]
+	nodes, ϕ, dϕ
+end;
+
+# ╔═╡ 531bbdd8-3a17-4008-8961-cf1d07956d8d
+ϕ, ∇ϕ, nodes, nodesx, nodesy = let
+    nodesx, ϕx, dϕx = ϕ1D(xinit, xend, nx)
+    nodesy, ϕy, dϕy = ϕ1D(yinit, yend, ny)
+    ϕ = []
+	∇ϕ = []
+	nodes = []
+	for j in 1:ny+1
+    	for i in 1:nx+1
+            push!(ϕ, (x,y)->ϕx[i](x)*ϕy[j](y))
+			push!(∇ϕ, (x,y)->[dϕx[i](x)*ϕy[j](y), ϕx[i](x)*dϕy[j](y)])
+			push!(nodes, (nodesx[i], nodesy[j]))
+        end
+    end
+	ϕ, ∇ϕ, nodes, nodesx, nodesy
+end
+
+# ╔═╡ b20cdec6-a7e8-414a-ba71-aba985f780ac
+time = 10
+
+# ╔═╡ 8968c464-cd5c-4692-805d-296f4eef76e1
+tempo = collect(1:time)
+
+# ╔═╡ ddf4007b-8be3-4d38-8950-60167c162e62
+
+
+# ╔═╡ 9cd313fb-3d33-4a14-8efe-9f449b129e8b
+
+
+# ╔═╡ Cell order:
+# ╠═24c32390-fa66-11ed-0f76-7713f9598446
+# ╠═5217c06e-5a77-4b98-8094-5e03ded86fe1
+# ╠═d87d3e58-1ab0-4af1-994f-411445faea07
+# ╠═0350d992-0989-449c-bcf9-f2e25bdec13f
+# ╠═400a6082-df2c-4b3f-b59e-cc9472113c00
+# ╠═65f8ab3b-ad2e-4cc1-ac34-d9741efd7bc0
+# ╠═531bbdd8-3a17-4008-8961-cf1d07956d8d
+# ╠═b20cdec6-a7e8-414a-ba71-aba985f780ac
+# ╠═8968c464-cd5c-4692-805d-296f4eef76e1
+# ╠═ddf4007b-8be3-4d38-8950-60167c162e62
+# ╠═9cd313fb-3d33-4a14-8efe-9f449b129e8b
